@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>kafka-pipe · Control Room — Design Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ---- tokens (mirror of design-tokens.json) ---- */
+  :root[data-theme="dark"]{
+    --bg-sunken:#070A0F; --bg-base:#0B0E14; --bg-surface:#12161F; --bg-raised:#1A1F2B; --bg-hover:#222A38;
+    --bd-subtle:#1C232F; --bd:#232A38; --bd-strong:#313A4D; --bd-focus:#2DD4BF;
+    --tx:#E6EAF2; --tx2:#9AA4B8; --tx3:#5E6880;
+    --accent:#2DD4BF; --accent-h:#3FE3CF; --accent-sub:#0E2A28; --link:#38BDF8;
+    --shadow-2:0 4px 16px rgba(0,0,0,.45); --shadow-3:0 12px 32px rgba(0,0,0,.55);
+    --glow:0 0 0 1px rgba(45,212,191,.4), 0 0 16px rgba(45,212,191,.25);
+  }
+  :root[data-theme="light"]{
+    --bg-sunken:#EEF1F6; --bg-base:#F6F8FB; --bg-surface:#FFFFFF; --bg-raised:#FFFFFF; --bg-hover:#F0F3F8;
+    --bd-subtle:#EAEEF4; --bd:#D8DEE9; --bd-strong:#BCC5D4; --bd-focus:#0EA5A4;
+    --tx:#0E1622; --tx2:#48536A; --tx3:#7B869B;
+    --accent:#0EA5A4; --accent-h:#0FB8B6; --accent-sub:#D9F4F2; --link:#0284C7;
+    --shadow-2:0 4px 16px rgba(16,22,34,.10); --shadow-3:0 12px 32px rgba(16,22,34,.14);
+    --glow:0 0 0 1px rgba(14,165,164,.35), 0 0 14px rgba(14,165,164,.18);
+  }
+  :root{
+    --st-running:#34D399; --st-running-sub:#0E2A22;
+    --st-lagging:#FBBF24; --st-lagging-sub:#2A2310;
+    --st-error:#F87171;   --st-error-sub:#2B1414;
+    --st-paused:#94A3B8;  --st-paused-sub:#1B212C;
+    --st-starting:#60A5FA;--st-starting-sub:#111E33;
+    --c-in:#2DD4BF; --c-out:#38BDF8; --c-lag:#FBBF24; --c-err:#F87171;
+    --font-sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+    --r-sm:4px; --r-md:6px; --r-lg:8px; --r-pill:999px;
+    --ease:cubic-bezier(.2,0,0,1);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg-base); color:var(--tx);
+    font-family:var(--font-sans); font-size:14px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .num{font-family:var(--font-mono); font-variant-numeric:tabular-nums}
+  .caps{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx3); font-weight:600}
+  .mut{color:var(--tx2)} .mut3{color:var(--tx3)}
+  a{color:var(--link); text-decoration:none}
+
+  /* ---- shell ---- */
+  .app{display:grid; grid-template-columns:248px 1fr; grid-template-rows:52px 1fr; min-height:100vh}
+  .topbar{
+    grid-column:1/3; display:flex; align-items:center; gap:16px; padding:0 16px;
+    background:var(--bg-surface); border-bottom:1px solid var(--bd); position:sticky; top:0; z-index:100;
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:-.01em}
+  .brand .mark{width:22px;height:22px;border-radius:5px;
+    background:linear-gradient(135deg,var(--accent),var(--c-out));
+    box-shadow:var(--glow)}
+  .brand small{color:var(--tx3); font-weight:500}
+  .topbar .spacer{flex:1}
+  .chip{display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 10px;
+    border:1px solid var(--bd); border-radius:var(--r-pill); font-size:12px; color:var(--tx2); background:var(--bg-base)}
+  .env{color:var(--accent); font-weight:600}
+
+  .sidebar{background:var(--bg-surface); border-right:1px solid var(--bd); padding:12px 8px; display:flex; flex-direction:column; gap:2px}
+  .nav-h{padding:12px 12px 6px} .nav-h:first-child{padding-top:4px}
+  .nav{display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:var(--r-md);
+    color:var(--tx2); font-size:13px; cursor:pointer; transition:background var(--ease) .14s, color var(--ease) .14s}
+  .nav:hover{background:var(--bg-hover); color:var(--tx)}
+  .nav.active{background:var(--accent-sub); color:var(--accent); font-weight:600}
+  .nav .ico{width:16px;height:16px;border-radius:4px;border:1.5px solid currentColor; opacity:.8}
+  .nav .badge{margin-left:auto; font-size:11px; color:var(--tx3)}
+
+  .content{padding:20px 24px; max-width:1600px; overflow:auto}
+  .page-head{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+  .page-head h1{font-size:24px; margin:0; letter-spacing:-.01em}
+  .page-head .spacer{flex:1}
+  .btn{height:32px; padding:0 14px; border-radius:var(--r-sm); border:1px solid var(--bd-strong);
+    background:var(--bg-surface); color:var(--tx); font-size:13px; font-weight:500; cursor:pointer;
+    transition:border-color var(--ease) .14s, background var(--ease) .14s}
+  .btn:hover{border-color:var(--accent); background:var(--bg-hover)}
+  .btn.primary{background:var(--accent); color:#04201D; border-color:var(--accent); font-weight:600}
+  .btn.primary:hover{background:var(--accent-h)}
+
+  /* ---- KPI tiles ---- */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px}
+  .tile{background:var(--bg-surface); border:1px solid var(--bd); border-radius:var(--r-md); padding:14px 16px; position:relative; overflow:hidden}
+  .tile .caps{margin-bottom:8px}
+  .tile .val{font-size:28px; font-weight:600; letter-spacing:-.02em; line-height:1.1}
+  .tile .val u{font-size:14px; color:var(--tx3); text-decoration:none; margin-left:4px}
+  .tile .delta{font-size:12px; margin-top:6px; display:inline-flex; gap:4px; align-items:center}
+  .delta.up{color:var(--st-running)} .delta.down{color:var(--st-error)}
+  .tile .spark{position:absolute; right:10px; bottom:10px; width:84px; height:34px; opacity:.9}
+
+  /* ---- panels ---- */
+  .grid2{display:grid; grid-template-columns:1.4fr 1fr; gap:16px; margin-bottom:16px}
+  .panel{background:var(--bg-surface); border:1px solid var(--bd); border-radius:var(--r-md)}
+  .panel-h{display:flex; align-items:center; gap:10px; padding:12px 16px; border-bottom:1px solid var(--bd)}
+  .panel-h h2{font-size:15px; margin:0; font-weight:600}
+  .panel-h .spacer{flex:1}
+  .panel-b{padding:14px 16px}
+
+  /* status pill */
+  .pill{display:inline-flex; align-items:center; gap:7px; height:22px; padding:0 9px 0 8px;
+    border-radius:var(--r-pill); font-size:12px; font-weight:600; line-height:1}
+  .dot{width:7px;height:7px;border-radius:50%}
+  .pill.running{background:var(--st-running-sub); color:var(--st-running)}
+  .pill.running .dot{background:var(--st-running); animation:pulse 1.6s var(--ease) infinite}
+  .pill.lagging{background:var(--st-lagging-sub); color:var(--st-lagging)} .pill.lagging .dot{background:var(--st-lagging)}
+  .pill.error{background:var(--st-error-sub); color:var(--st-error)} .pill.error .dot{background:var(--st-error)}
+  .pill.paused{background:var(--st-paused-sub); color:var(--st-paused)} .pill.paused .dot{background:var(--st-paused)}
+  .pill.starting{background:var(--st-starting-sub); color:var(--st-starting)} .pill.starting .dot{background:var(--st-starting); animation:pulse 1.6s var(--ease) infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 currentColor; opacity:1}50%{box-shadow:0 0 0 4px transparent; opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.dot{animation:none!important}}
+
+  /* connector table */
+  table{width:100%; border-collapse:collapse}
+  th{ text-align:left; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--tx3);
+    font-weight:600; padding:8px 12px; border-bottom:1px solid var(--bd)}
+  td{padding:9px 12px; border-bottom:1px solid var(--bd-subtle); font-size:13px; height:36px}
+  tr:last-child td{border-bottom:none}
+  tbody tr{transition:background var(--ease) .12s} tbody tr:hover{background:var(--bg-hover)}
+  .cl{font-size:11px; color:var(--tx3); font-family:var(--font-mono)}
+  .name{font-weight:500}
+  td.r{text-align:right}
+
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--tx2)}
+  .legend i{display:inline-block; width:9px;height:9px;border-radius:2px; margin-right:5px; vertical-align:middle}
+
+  /* offsets */
+  .offs{display:grid; grid-template-columns:repeat(8,1fr); gap:6px}
+  .off{background:var(--bg-base); border:1px solid var(--bd); border-radius:var(--r-sm); padding:7px 8px}
+  .off .p{font-size:10px; color:var(--tx3)}
+  .off .o{font-size:13px; font-weight:500}
+  .off.warn{border-color:var(--st-lagging); background:var(--st-lagging-sub)}
+  .off.warn .o{color:var(--st-lagging)}
+
+  /* log feed */
+  .logs{font-family:var(--font-mono); font-size:12px; max-height:230px; overflow:auto}
+  .log{display:flex; gap:10px; padding:5px 16px; border-bottom:1px solid var(--bd-subtle); white-space:nowrap}
+  .log .t{color:var(--tx3)}
+  .lv{font-weight:600}
+  .lv.info{color:var(--c-out)} .lv.warn{color:var(--st-lagging)} .lv.err{color:var(--st-error)}
+  .log .msg{color:var(--tx2); overflow:hidden; text-overflow:ellipsis}
+
+  /* config form snippet */
+  .field{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--bd-subtle)}
+  .field:last-child{border:none}
+  .field label{width:170px; font-size:13px; color:var(--tx2)}
+  .field input{flex:1; height:30px; background:var(--bg-base); border:1px solid var(--bd); border-radius:var(--r-sm);
+    color:var(--tx); font-family:var(--font-mono); font-size:13px; padding:0 10px}
+  .field input:focus{outline:none; border-color:var(--bd-focus); box-shadow:0 0 0 2px var(--accent-sub)}
+  .tag{font-size:10px; font-weight:600; padding:2px 6px; border-radius:var(--r-pill); letter-spacing:.04em}
+  .tag.live{background:var(--accent-sub); color:var(--accent)}
+  .tag.lock{background:var(--st-paused-sub); color:var(--st-paused)}
+
+  /* tokens section */
+  .swatches{display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px}
+  .sw{border:1px solid var(--bd); border-radius:var(--r-sm); overflow:hidden; font-size:11px}
+  .sw .b{height:46px} .sw .l{padding:6px 8px; background:var(--bg-surface)}
+  .sw .l b{display:block; font-family:var(--font-mono); color:var(--tx)} .sw .l span{color:var(--tx3)}
+
+  .section-t{font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--tx3); font-weight:600; margin:24px 0 12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- topbar -->
+  <header class="topbar">
+    <div class="brand"><div class="mark"></div> kafka-pipe <small>control room</small></div>
+    <div class="spacer"></div>
+    <span class="chip">env <span class="env">production</span></span>
+    <span class="chip"><span class="dot" style="background:var(--st-running);animation:pulse 1.6s infinite"></span> live · SSE</span>
+    <span class="chip">DR · denis</span>
+    <button class="btn" id="themeBtn">☀︎ / ☾</button>
+  </header>
+
+  <!-- sidebar -->
+  <aside class="sidebar">
+    <div class="nav-h caps">Обзор</div>
+    <div class="nav active"><span class="ico"></span> Overview</div>
+    <div class="nav"><span class="ico"></span> Topics <span class="badge num">42</span></div>
+    <div class="nav-h caps">Коннекторы</div>
+    <div class="nav"><span class="ico"></span> pg.Source <span class="badge num">3</span></div>
+    <div class="nav"><span class="ico"></span> pg.Snapshot <span class="badge num">1</span></div>
+    <div class="nav"><span class="ico"></span> ch.Sink <span class="badge num">2</span></div>
+    <div class="nav"><span class="ico"></span> s3.Sink <span class="badge num">1</span></div>
+    <div class="nav-h caps">Система</div>
+    <div class="nav"><span class="ico"></span> Logs</div>
+    <div class="nav"><span class="ico"></span> Settings</div>
+  </aside>
+
+  <!-- content -->
+  <main class="content">
+    <div class="page-head">
+      <h1>Overview</h1>
+      <span class="pill running"><span class="dot"></span> 6 running</span>
+      <span class="pill lagging"><span class="dot"></span> 1 lagging</span>
+      <div class="spacer"></div>
+      <button class="btn">Pause all</button>
+      <button class="btn primary">+ Connector</button>
+    </div>
+
+    <!-- KPI -->
+    <section class="kpis">
+      <div class="tile">
+        <div class="caps">Throughput in</div>
+        <div class="val num" id="kIn">18 240<u>msg/s</u></div>
+        <div class="delta up">▲ <span class="num">6.2%</span> · 5m</div>
+        <svg class="spark" id="sparkIn" viewBox="0 0 84 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="tile">
+        <div class="caps">Throughput out</div>
+        <div class="val num" id="kOut">17 980<u>msg/s</u></div>
+        <div class="delta up">▲ <span class="num">4.1%</span> · 5m</div>
+        <svg class="spark" id="sparkOut" viewBox="0 0 84 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="tile">
+        <div class="caps">Max lag</div>
+        <div class="val num" id="kLag" style="color:var(--st-lagging)">3.8<u>s</u></div>
+        <div class="delta down">▲ <span class="num">0.9s</span> · 5m</div>
+        <svg class="spark" id="sparkLag" viewBox="0 0 84 34" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="tile">
+        <div class="caps">Error rate</div>
+        <div class="val num" id="kErr">0.02<u>%</u></div>
+        <div class="delta up">▼ <span class="num">stable</span></div>
+        <svg class="spark" id="sparkErr" viewBox="0 0 84 34" preserveAspectRatio="none"></svg>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <!-- connectors -->
+      <section class="panel">
+        <div class="panel-h"><h2>Connectors</h2><div class="spacer"></div><span class="mut3" style="font-size:12px">7 total</span></div>
+        <table>
+          <thead><tr><th>Name</th><th>Status</th><th class="r">Lag</th><th class="r">msg/s</th><th style="width:90px">Trend</th></tr></thead>
+          <tbody id="connBody"></tbody>
+        </table>
+      </section>
+
+      <!-- timeseries -->
+      <section class="panel">
+        <div class="panel-h"><h2>Throughput &amp; lag</h2><div class="spacer"></div>
+          <div class="legend">
+            <span><i style="background:var(--c-in)"></i>in</span>
+            <span><i style="background:var(--c-out)"></i>out</span>
+            <span><i style="background:var(--c-lag)"></i>lag</span>
+          </div>
+        </div>
+        <div class="panel-b">
+          <svg id="chart" viewBox="0 0 520 200" preserveAspectRatio="none" style="width:100%;height:200px"></svg>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid2">
+      <!-- offsets -->
+      <section class="panel">
+        <div class="panel-h"><h2>ch.Sink · consumer offsets</h2><div class="spacer"></div>
+          <span class="cl">group: ch-orders · topic: cdc.public.orders</span></div>
+        <div class="panel-b"><div class="offs" id="offs"></div></div>
+      </section>
+
+      <!-- config snippet -->
+      <section class="panel">
+        <div class="panel-h"><h2>pg.Source · config</h2><div class="spacer"></div><button class="btn primary" style="height:28px">Apply</button></div>
+        <div class="panel-b">
+          <div class="field"><label>kafka:batch:size</label><input class="num" value="10000"><span class="tag live">⚡ live</span></div>
+          <div class="field"><label>kafka:batch:timeout</label><input class="num" value="5s"><span class="tag live">⚡ live</span></div>
+          <div class="field"><label>pg:skip.delete</label><input class="num" value="false"><span class="tag live">⚡ live</span></div>
+          <div class="field"><label>pg:slot</label><input class="num" value="orders_slot" disabled><span class="tag lock">🔒 restart</span></div>
+          <div class="field"><label>pg:tables</label><input class="num" value="public.orders, public.items" disabled><span class="tag lock">🔒 restart</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- logs -->
+    <section class="panel">
+      <div class="panel-h"><h2>Event stream</h2><div class="spacer"></div>
+        <span class="pill running"><span class="dot"></span> tailing</span></div>
+      <div class="logs" id="logs"></div>
+    </section>
+
+    <!-- tokens -->
+    <div class="section-t">Design tokens · статусы и поверхности</div>
+    <div class="swatches">
+      <div class="sw"><div class="b" style="background:var(--bg-sunken)"></div><div class="l"><b>bg.sunken</b><span>#070A0F</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--bg-base)"></div><div class="l"><b>bg.base</b><span>#0B0E14</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--bg-surface)"></div><div class="l"><b>bg.surface</b><span>#12161F</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--bg-raised)"></div><div class="l"><b>bg.raised</b><span>#1A1F2B</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--accent)"></div><div class="l"><b>accent</b><span>#2DD4BF</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--st-running)"></div><div class="l"><b>running</b><span>#34D399</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--st-lagging)"></div><div class="l"><b>lagging</b><span>#FBBF24</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--st-error)"></div><div class="l"><b>error</b><span>#F87171</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--st-starting)"></div><div class="l"><b>starting</b><span>#60A5FA</span></div></div>
+      <div class="sw"><div class="b" style="background:var(--st-paused)"></div><div class="l"><b>paused</b><span>#94A3B8</span></div></div>
+    </div>
+    <div style="height:32px"></div>
+  </main>
+</div>
+
+<script>
+(function(){
+  const rnd=(a,b)=>a+Math.random()*(b-a);
+  // ---- connectors ----
+  const conns=[
+    {name:'orders-cdc', cls:'pg.Source', st:'running', lag:'0.4s', mps:6120, c:'--c-in'},
+    {name:'items-cdc', cls:'pg.Source', st:'running', lag:'0.6s', mps:4880, c:'--c-in'},
+    {name:'users-cdc', cls:'pg.Source', st:'lagging', lag:'3.8s', mps:1240, c:'--c-lag'},
+    {name:'orders→ch', cls:'ch.Sink', st:'running', lag:'0.9s', mps:6010, c:'--c-out'},
+    {name:'events→ch', cls:'ch.Sink', st:'running', lag:'1.1s', mps:5390, c:'--c-out'},
+    {name:'archive→s3', cls:'s3.Sink', st:'running', lag:'12s', mps:980, c:'--c-out'},
+    {name:'reindex', cls:'pg.Snapshot', st:'starting', lag:'—', mps:0, c:'--c-out'},
+  ];
+  const sparkPath=(vals,w,h)=>{const mn=Math.min(...vals),mx=Math.max(...vals),r=(mx-mn)||1;
+    return vals.map((v,i)=>`${i?'L':'M'}${(i/(vals.length-1)*w).toFixed(1)},${(h-((v-mn)/r)*h).toFixed(1)}`).join(' ');};
+  const body=document.getElementById('connBody');
+  conns.forEach(c=>{
+    const seed=Array.from({length:16},()=>rnd(c.mps*.7||1,(c.mps||10)*1.1));
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="name">${c.name}</div><div class="cl">${c.cls}</div></td>
+      <td><span class="pill ${c.st}"><span class="dot"></span>${c.st}</span></td>
+      <td class="r num">${c.lag}</td>
+      <td class="r num">${c.mps?c.mps.toLocaleString('ru'):'—'}</td>
+      <td><svg viewBox="0 0 80 22" preserveAspectRatio="none" style="width:80px;height:22px">
+        <path d="${sparkPath(seed,80,22)}" fill="none" stroke="var(${c.c})" stroke-width="1.5"/></svg></td>`;
+    body.appendChild(tr);
+  });
+
+  // ---- sparkline tiles + main chart (fake realtime) ----
+  const S={in:Array.from({length:40},()=>rnd(16000,19000)),
+           out:Array.from({length:40},()=>rnd(16000,18500)),
+           lag:Array.from({length:40},()=>rnd(1.5,4)),
+           err:Array.from({length:40},()=>rnd(0,.05))};
+  function fillSpark(id,arr,color){const el=document.getElementById(id);
+    el.innerHTML=`<path d="${sparkPath(arr.slice(-20),84,34)}" fill="none" stroke="${color}" stroke-width="1.5"/>`;}
+  function drawChart(){
+    const w=520,h=200,el=document.getElementById('chart');
+    let g='';for(let i=1;i<5;i++){const y=h/5*i;g+=`<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="var(--bd)" stroke-width="1"/>`;}
+    const line=(arr,col,fill)=>{const p=sparkPath(arr,w,h-20);
+      const area=fill?`<path d="${p} L${w},${h} L0,${h} Z" fill="${col}" opacity="0.14"/>`:'';
+      return area+`<path d="${p}" fill="none" stroke="${col}" stroke-width="1.6"/>`;};
+    el.innerHTML=g+line(S.in,'var(--c-in)',true)+line(S.out,'var(--c-out)',false)
+      +line(S.lag.map(v=>v*45),'var(--c-lag)',false);
+  }
+  const fmt=n=>Math.round(n).toLocaleString('ru');
+  function tick(){
+    S.in.push(rnd(16000,19000));S.in.shift();
+    S.out.push(rnd(16000,18500));S.out.shift();
+    S.lag.push(rnd(1.5,4.2));S.lag.shift();
+    S.err.push(rnd(0,.05));S.err.shift();
+    document.getElementById('kIn').innerHTML=fmt(S.in.at(-1))+'<u>msg/s</u>';
+    document.getElementById('kOut').innerHTML=fmt(S.out.at(-1))+'<u>msg/s</u>';
+    document.getElementById('kLag').innerHTML=S.lag.at(-1).toFixed(1)+'<u>s</u>';
+    document.getElementById('kErr').innerHTML=(S.err.at(-1)).toFixed(2)+'<u>%</u>';
+    fillSpark('sparkIn',S.in,'var(--c-in)');fillSpark('sparkOut',S.out,'var(--c-out)');
+    fillSpark('sparkLag',S.lag,'var(--c-lag)');fillSpark('sparkErr',S.err,'var(--c-err)');
+    drawChart();
+  }
+  tick(); setInterval(tick,1200);
+
+  // ---- offsets ----
+  const offs=document.getElementById('offs');
+  for(let p=0;p<16;p++){const lagging=p===5||p===11;const base=1287400+p*1731;
+    const d=document.createElement('div');d.className='off'+(lagging?' warn':'');
+    d.innerHTML=`<div class="p num">p${p}</div><div class="o num">${base.toLocaleString('ru')}</div>`;
+    offs.appendChild(d);}
+
+  // ---- log feed ----
+  const logs=document.getElementById('logs');
+  const samples=[
+    ['info','orders-cdc','Kafka: Messages have been published count=6120'],
+    ['info','orders→ch','ClickHouse: batch is successfully sent size=4096'],
+    ['warn','users-cdc','PostgreSQL: LSN lag growing lag=3.8s slot=users_slot'],
+    ['info','items-cdc','Commit LSN lsn=2F/A81C3140'],
+    ['err','archive→s3','S3: retry put object attempt=2 deadline=30s'],
+    ['info','events→ch','Kafka: commit offsets partition=11'],
+  ];
+  function pushLog(){
+    const [lv,who,msg]=samples[Math.floor(rnd(0,samples.length))];
+    const t=new Date(2026,5,13,1,Math.floor(rnd(0,59)),Math.floor(rnd(0,59)))
+      .toTimeString().slice(0,8);
+    const row=document.createElement('div');row.className='log';
+    row.innerHTML=`<span class="t">${t}</span><span class="lv ${lv}">${lv.toUpperCase().padEnd(4)}</span>
+      <span style="color:var(--tx);min-width:90px">${who}</span><span class="msg">${msg}</span>`;
+    logs.prepend(row); while(logs.children.length>40)logs.lastChild.remove();
+  }
+  for(let i=0;i<12;i++)pushLog(); setInterval(pushLog,1800);
+
+  // ---- theme toggle ----
+  document.getElementById('themeBtn').onclick=()=>{
+    const r=document.documentElement;
+    r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';
+  };
+})();
+</script>
+</body>
+</html>

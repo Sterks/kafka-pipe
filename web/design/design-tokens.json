@@ -1,0 +1,231 @@
+{
+  "$meta": {
+    "name": "kafka-pipe Control Room",
+    "version": "1.0.0",
+    "direction": "Technical Swiss / dark-first operations dashboard",
+    "description": "Design tokens for the kafka-pipe control-plane admin panel. Dark-first, data-dense, monospace numerics, semantic connector-status system.",
+    "themes": ["dark", "light"]
+  },
+
+  "color": {
+    "dark": {
+      "bg": {
+        "sunken": "#070A0F",
+        "base": "#0B0E14",
+        "surface": "#12161F",
+        "raised": "#1A1F2B",
+        "overlay": "#1F2632",
+        "hover": "#222A38"
+      },
+      "border": {
+        "subtle": "#1C232F",
+        "default": "#232A38",
+        "strong": "#313A4D",
+        "focus": "#2DD4BF"
+      },
+      "text": {
+        "primary": "#E6EAF2",
+        "secondary": "#9AA4B8",
+        "muted": "#5E6880",
+        "disabled": "#3B4254",
+        "inverse": "#0B0E14"
+      },
+      "accent": {
+        "default": "#2DD4BF",
+        "hover": "#3FE3CF",
+        "active": "#1FB3A1",
+        "subtle": "#0E2A28",
+        "on": "#04201D"
+      },
+      "link": {
+        "default": "#38BDF8",
+        "hover": "#7DD3FC"
+      }
+    },
+    "light": {
+      "bg": {
+        "sunken": "#EEF1F6",
+        "base": "#F6F8FB",
+        "surface": "#FFFFFF",
+        "raised": "#FFFFFF",
+        "overlay": "#FFFFFF",
+        "hover": "#F0F3F8"
+      },
+      "border": {
+        "subtle": "#EAEEF4",
+        "default": "#D8DEE9",
+        "strong": "#BCC5D4",
+        "focus": "#0EA5A4"
+      },
+      "text": {
+        "primary": "#0E1622",
+        "secondary": "#48536A",
+        "muted": "#7B869B",
+        "disabled": "#AEB6C5",
+        "inverse": "#FFFFFF"
+      },
+      "accent": {
+        "default": "#0EA5A4",
+        "hover": "#0FB8B6",
+        "active": "#0B8C8B",
+        "subtle": "#D9F4F2",
+        "on": "#FFFFFF"
+      },
+      "link": {
+        "default": "#0284C7",
+        "hover": "#0369A1"
+      }
+    },
+    "status": {
+      "running": "#34D399",
+      "running_subtle": "#0E2A22",
+      "lagging": "#FBBF24",
+      "lagging_subtle": "#2A2310",
+      "error": "#F87171",
+      "error_subtle": "#2B1414",
+      "paused": "#94A3B8",
+      "paused_subtle": "#1B212C",
+      "starting": "#60A5FA",
+      "starting_subtle": "#111E33"
+    },
+    "chart": {
+      "series": ["#2DD4BF", "#38BDF8", "#A78BFA", "#FBBF24", "#FB7185", "#A3E635"],
+      "lag": "#FBBF24",
+      "throughput_in": "#2DD4BF",
+      "throughput_out": "#38BDF8",
+      "errors": "#F87171",
+      "grid": "#1E2632",
+      "axis": "#5E6880",
+      "area_opacity": "0.14"
+    }
+  },
+
+  "typography": {
+    "family": {
+      "sans": "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace"
+    },
+    "weight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "size": {
+      "micro": "11px",
+      "xs": "12px",
+      "sm": "13px",
+      "base": "14px",
+      "md": "15px",
+      "lg": "18px",
+      "xl": "24px",
+      "display": "32px",
+      "metric": "28px",
+      "metric_sm": "20px"
+    },
+    "leading": {
+      "tight": 1.2,
+      "snug": 1.35,
+      "normal": 1.5
+    },
+    "tracking": {
+      "tight": "-0.01em",
+      "normal": "0",
+      "wide": "0.04em",
+      "caps": "0.08em"
+    },
+    "numeric": {
+      "font-variant-numeric": "tabular-nums",
+      "family": "mono",
+      "note": "All metrics, offsets, LSN, counts and timestamps use mono + tabular-nums for column alignment and stable width on live updates."
+    }
+  },
+
+  "space": {
+    "0": "0px",
+    "0.5": "2px",
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px",
+    "16": "64px",
+    "base_grid": "4px"
+  },
+
+  "radius": {
+    "none": "0px",
+    "sm": "4px",
+    "md": "6px",
+    "lg": "8px",
+    "xl": "12px",
+    "pill": "999px"
+  },
+
+  "border_width": {
+    "hairline": "1px",
+    "thick": "2px",
+    "accent": "3px"
+  },
+
+  "shadow": {
+    "dark": {
+      "1": "0 1px 2px rgba(0,0,0,0.4)",
+      "2": "0 4px 16px rgba(0,0,0,0.45)",
+      "3": "0 12px 32px rgba(0,0,0,0.55)",
+      "glow_accent": "0 0 0 1px rgba(45,212,191,0.4), 0 0 16px rgba(45,212,191,0.25)",
+      "glow_error": "0 0 0 1px rgba(248,113,113,0.4), 0 0 16px rgba(248,113,113,0.2)"
+    },
+    "light": {
+      "1": "0 1px 2px rgba(16,22,34,0.06)",
+      "2": "0 4px 16px rgba(16,22,34,0.10)",
+      "3": "0 12px 32px rgba(16,22,34,0.14)"
+    }
+  },
+
+  "motion": {
+    "duration": {
+      "instant": "80ms",
+      "fast": "140ms",
+      "normal": "220ms",
+      "slow": "360ms",
+      "pulse": "1600ms"
+    },
+    "easing": {
+      "standard": "cubic-bezier(0.2, 0, 0, 1)",
+      "emphasized": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "exit": "cubic-bezier(0.4, 0, 1, 1)"
+    },
+    "note": "Animate transform/opacity only. 'pulse' drives the live-stream indicator; number changes roll, they do not flash."
+  },
+
+  "layout": {
+    "sidebar_width": "248px",
+    "sidebar_collapsed": "64px",
+    "topbar_height": "52px",
+    "content_max": "1600px",
+    "density_row": "36px",
+    "density_row_compact": "30px"
+  },
+
+  "breakpoint": {
+    "sm": "640px",
+    "md": "768px",
+    "lg": "1024px",
+    "xl": "1280px",
+    "2xl": "1536px"
+  },
+
+  "z": {
+    "base": 0,
+    "sticky": 100,
+    "dropdown": 200,
+    "overlay": 300,
+    "modal": 400,
+    "toast": 500
+  }
+}

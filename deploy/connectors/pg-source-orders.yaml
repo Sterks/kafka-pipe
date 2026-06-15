@@ -1,0 +1,25 @@
+name: orders-source
+class: pg.Source
+log:
+  pretty: true
+  level: info
+pg:
+  url: postgres://${PG_USER:-pipe}:${PG_PASSWORD:-pipe}@postgres:5432/pipe
+  publication: pipe_pub
+  slot: pipe_slot
+  tables:
+    - public.orders
+    - public.customers
+    - public.products
+    - public.payments
+    - public.shipments
+    - public.reviews
+kafka:
+  brokers:
+    - kafka:9092
+  topic:
+    prefix: cdc
+    partitions: 1
+  batch:
+    size: 2000
+    timeout: 1s

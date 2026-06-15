@@ -1,0 +1,94 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens — mirror of web/design/shadcn-theme.css. Dark is primary. */
+:root {
+  --radius: 6px;
+
+  --background: #f6f8fb;
+  --foreground: #0e1622;
+  --card: #ffffff;
+  --card-foreground: #0e1622;
+  --popover: #ffffff;
+  --popover-foreground: #0e1622;
+  --primary: #0ea5a4;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f6;
+  --secondary-foreground: #48536a;
+  --muted: #f0f3f8;
+  --muted-foreground: #7b869b;
+  --accent: #f0f3f8;
+  --accent-foreground: #0e1622;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #d8dee9;
+  --input: #d8dee9;
+  --ring: #0ea5a4;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #48536a;
+  --sidebar-accent: #f0f3f8;
+  --sidebar-accent-foreground: #0e1622;
+  --sidebar-border: #d8dee9;
+}
+
+.dark {
+  --background: #0b0e14;
+  --foreground: #e6eaf2;
+  --card: #12161f;
+  --card-foreground: #e6eaf2;
+  --popover: #1a1f2b;
+  --popover-foreground: #e6eaf2;
+  --primary: #2dd4bf;
+  --primary-foreground: #04201d;
+  --secondary: #1a1f2b;
+  --secondary-foreground: #9aa4b8;
+  --muted: #1a1f2b;
+  --muted-foreground: #9aa4b8;
+  --accent: #222a38;
+  --accent-foreground: #e6eaf2;
+  --destructive: #f87171;
+  --destructive-foreground: #2b1414;
+  --border: #232a38;
+  --input: #232a38;
+  --ring: #2dd4bf;
+  --sidebar: #12161f;
+  --sidebar-foreground: #9aa4b8;
+  --sidebar-accent: #222a38;
+  --sidebar-accent-foreground: #e6eaf2;
+  --sidebar-border: #232a38;
+}
+
+:root,
+.dark {
+  --status-running: #34d399;
+  --status-running-subtle: #0e2a22;
+  --status-lagging: #fbbf24;
+  --status-lagging-subtle: #2a2310;
+  --status-error: #f87171;
+  --status-error-subtle: #2b1414;
+  --status-paused: #94a3b8;
+  --status-paused-subtle: #1b212c;
+  --status-starting: #60a5fa;
+  --status-starting-subtle: #111e33;
+  --metric-in: #2dd4bf;
+  --metric-out: #38bdf8;
+  --metric-lag: #fbbf24;
+  --metric-err: #f87171;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Numerics: mono + tabular for stable-width live updates. */
+  .num {
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+}

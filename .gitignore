@@ -1,0 +1,16 @@
+.idea/
+*.yaml
+*.yml
+data/
+bin/
+
+# Keep infra/test compose and integration env files tracked
+!docker-compose.yml
+!docker-compose.yaml
+# Keep the web panel lockfile tracked (despite *.yaml ignore)
+!web/app/pnpm-lock.yaml
+# Keep demo connector configs tracked (despite *.yaml ignore)
+!deploy/connectors/*.yaml
+
+# OMC session state (not part of the project)
+.omc/

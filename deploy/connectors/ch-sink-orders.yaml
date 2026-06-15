@@ -1,0 +1,36 @@
+name: orders-sink
+class: ch.Sink
+log:
+  pretty: true
+  level: info
+kafka:
+  group: ch-orders
+  brokers:
+    - kafka:9092
+  topics:
+    - cdc.public.orders
+    - cdc.public.customers
+    - cdc.public.products
+    - cdc.public.payments
+    - cdc.public.shipments
+    - cdc.public.reviews
+  batch:
+    # Large chunks: accumulate up to 5000 rows (or 1s) per flush to ClickHouse.
+    size: 5000
+    timeout: 1s
+click_house:
+  database: pipe
+  user: ${CH_USER:-pipe}
+  password: ${CH_PASSWORD:-pipe}
+  addrs:
+    - clickhouse:9000
+# Map each topic to its ClickHouse table.
+routes:
+  cdc.public.orders: orders
+  cdc.public.customers: customers
+  cdc.public.products: products
+  cdc.public.payments: payments
+  cdc.public.shipments: shipments
+  cdc.public.reviews: reviews
+serde:
+  format: json

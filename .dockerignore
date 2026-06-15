@@ -1,0 +1,7 @@
+.git
+.idea/
+.omc/
+data/
+**/node_modules
+web/app/dist
+*.log

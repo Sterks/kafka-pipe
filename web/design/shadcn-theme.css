@@ -1,0 +1,132 @@
+/* ============================================================================
+ * kafka-pipe Control Room — shadcn-vue theme
+ * ----------------------------------------------------------------------------
+ * Maps design-tokens.json onto shadcn-vue's CSS-variable contract.
+ * Dark-first: .dark is the primary theme, :root is the light variant.
+ *
+ * Usage (shadcn-vue / Tailwind):
+ *   1. Import this file in src/assets/index.css BEFORE @tailwind layers,
+ *      or paste its :root/.dark blocks into the generated globals.css.
+ *   2. tailwind.config maps colors to these vars (see preset snippet in DESIGN.md).
+ *   3. Set <html class="dark"> by default; toggle removes the class for light.
+ *
+ * Values are full color literals (Tailwind v4 / latest shadcn convention,
+ * consumed as var(--token) — no hsl() wrapper). Mirrors design-tokens.json so
+ * the two never drift.
+ * ========================================================================== */
+
+/* ---- LIGHT (variant) ---- */
+:root {
+  --radius: 6px;
+
+  --background: #F6F8FB;        /* bg.base */
+  --foreground: #0E1622;        /* text.primary */
+
+  --card: #FFFFFF;              /* bg.surface */
+  --card-foreground: #0E1622;
+  --popover: #FFFFFF;           /* bg.raised */
+  --popover-foreground: #0E1622;
+
+  --primary: #0EA5A4;           /* accent */
+  --primary-foreground: #FFFFFF;/* accent.on */
+
+  --secondary: #EEF1F6;         /* bg.sunken */
+  --secondary-foreground: #48536A;
+
+  --muted: #F0F3F8;             /* bg.hover */
+  --muted-foreground: #7B869B;  /* text.muted */
+
+  --accent: #F0F3F8;            /* shadcn "accent" = hover surface */
+  --accent-foreground: #0E1622;
+
+  --destructive: #DC2626;       /* status.error (light-tuned) */
+  --destructive-foreground: #FFFFFF;
+
+  --border: #D8DEE9;
+  --input: #D8DEE9;
+  --ring: #0EA5A4;              /* border.focus */
+
+  --chart-1: #0EA5A4;
+  --chart-2: #0284C7;
+  --chart-3: #7C3AED;
+  --chart-4: #D97706;
+  --chart-5: #E11D48;
+
+  /* sidebar (shadcn-vue sidebar block) */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #48536A;
+  --sidebar-primary: #0EA5A4;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F0F3F8;
+  --sidebar-accent-foreground: #0E1622;
+  --sidebar-border: #D8DEE9;
+  --sidebar-ring: #0EA5A4;
+}
+
+/* ---- DARK (primary, default) ---- */
+.dark {
+  --background: #0B0E14;        /* bg.base */
+  --foreground: #E6EAF2;        /* text.primary */
+
+  --card: #12161F;             /* bg.surface */
+  --card-foreground: #E6EAF2;
+  --popover: #1A1F2B;          /* bg.raised */
+  --popover-foreground: #E6EAF2;
+
+  --primary: #2DD4BF;          /* accent */
+  --primary-foreground: #04201D;
+
+  --secondary: #1A1F2B;        /* bg.raised */
+  --secondary-foreground: #9AA4B8;
+
+  --muted: #1A1F2B;
+  --muted-foreground: #9AA4B8; /* text.secondary */
+
+  --accent: #222A38;           /* bg.hover */
+  --accent-foreground: #E6EAF2;
+
+  --destructive: #F87171;      /* status.error */
+  --destructive-foreground: #2B1414;
+
+  --border: #232A38;
+  --input: #232A38;
+  --ring: #2DD4BF;             /* border.focus */
+
+  --chart-1: #2DD4BF;
+  --chart-2: #38BDF8;
+  --chart-3: #A78BFA;
+  --chart-4: #FBBF24;
+  --chart-5: #FB7185;
+
+  --sidebar: #12161F;
+  --sidebar-foreground: #9AA4B8;
+  --sidebar-primary: #2DD4BF;
+  --sidebar-primary-foreground: #04201D;
+  --sidebar-accent: #222A38;
+  --sidebar-accent-foreground: #E6EAF2;
+  --sidebar-border: #232A38;
+  --sidebar-ring: #2DD4BF;
+}
+
+/* ============================================================================
+ * Domain extensions — NOT part of shadcn's contract.
+ * Custom components (StatusPill, MetricTile, Sparkline, OffsetsTable, LogFeed)
+ * read these. Shared across both themes (status semantics are theme-agnostic).
+ * ========================================================================== */
+:root, .dark {
+  --status-running: #34D399;        --status-running-subtle: #0E2A22;
+  --status-lagging: #FBBF24;        --status-lagging-subtle: #2A2310;
+  --status-error:   #F87171;        --status-error-subtle:   #2B1414;
+  --status-paused:  #94A3B8;        --status-paused-subtle:  #1B212C;
+  --status-starting:#60A5FA;        --status-starting-subtle:#111E33;
+
+  --metric-in: #2DD4BF;
+  --metric-out: #38BDF8;
+  --metric-lag: #FBBF24;
+  --metric-err: #F87171;
+
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* Numeric utility — all metrics/offsets/LSN use this. */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
