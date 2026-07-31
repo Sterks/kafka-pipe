@@ -4,6 +4,8 @@
 data/
 bin/
 
+CLAUDE.md
+
 # Keep infra/test compose and integration env files tracked
 !docker-compose.yml
 !docker-compose.yaml
